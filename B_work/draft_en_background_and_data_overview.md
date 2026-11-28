@@ -108,4 +108,4 @@ Before formal modeling, all 11 CSV datasets underwent a systematic integrity aud
 ## 5. Preliminary References (APMCM Format)
 
 [1] Organizing Committee of the APMCM, 2026 APMCM Problem C: Acoustic Communication and Playback Responses of African Penguins at Sea, https://www.saikr.com/vse/apmcm26, 2026-11-26.
-[2] A. Thiebault, C. Huetz, T. Aubin, L. Pichegru, T. Carpenter-Kling, A. McInnes, I. Charrier, Contact and recruit – the importance of acoustic communication in the foraging strategy of a flightless seabird[J], Open Research Europe, 2026. (Dataset archived at https://zenodo.org/records/21376649, 2026-11-26.)
+[2] A. Thiebault, C. Huetz, T. Aubin, L. Pichegru, T. Carpenter-Kling, A. McInnes, I. Charrier, Contact and recruit – the importance of acoustic communication in the foraging strategy of a flightless seabird[J], Open Research Europe, 2026, 6: 343. (Dataset archived at https://zenodo.org/records/21376649, 2026-11-26.)
