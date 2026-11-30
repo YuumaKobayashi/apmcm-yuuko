@@ -1,0 +1,7 @@
+GroupBy,Group,N_Playbacks,N_AnyResponse,AnyResponseRate_Pct,N_HeadsUp,HeadsUpRate_Pct,N_Vocal,VocalRate_Pct,N_Approach,ApproachRate_Pct
+Type,call,139,90,64.75,55,39.57,76,54.68,23,16.55
+Type,control,139,18,12.95,13,9.35,5,3.6,0,0.0
+CallType,flat,48,29,60.42,21,43.75,26,54.17,4,8.33
+CallType,mod,33,21,63.64,15,45.45,16,48.48,8,24.24
+CallType,tv,58,40,68.97,19,32.76,34,58.62,11,18.97
+CallType,control,139,18,12.95,13,9.35,5,3.6,0,0.0

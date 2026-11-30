@@ -1,0 +1,9 @@
+Combination,Description,Call_Count,Call_Pct,Control_Count,Control_Pct,Flat_Count,Mod_Count,TV_Count,Total_Count,Total_Pct
+none,"None (0,0,0)",49,35.25,121,87.05,19,12,18,170,61.15
+H,"Heads-up only (1,0,0)",10,7.19,13,9.35,2,4,4,23,8.27
+V,"Vocal only (0,1,0)",29,20.86,5,3.6,8,3,18,34,12.23
+A,"Approach only (0,0,1)",1,0.72,0,0.0,0,0,1,1,0.36
+HV,"Heads-up + Vocal (1,1,0)",28,20.14,0,0.0,15,6,7,28,10.07
+HA,"Heads-up + Approach (1,0,1)",3,2.16,0,0.0,1,1,1,3,1.08
+VA,"Vocal + Approach (0,1,1)",5,3.6,0,0.0,0,3,2,5,1.8
+HVA,"All three (1,1,1)",14,10.07,0,0.0,3,4,7,14,5.04

@@ -1,0 +1,4 @@
+call,context,N,distance_m,threshold,loss,width,p_any
+tv,commuting,8,100,0.5,0.2,0.025,0.49938118002279386
+tv,commuting,8,100,0.5,0.2,0.05,0.4397636092097048
+tv,commuting,8,100,0.5,0.2,0.1,0.4335933271670278

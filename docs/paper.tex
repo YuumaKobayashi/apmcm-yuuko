@@ -1,0 +1,381 @@
+\documentclass{apmcmthesis}
+\usepackage{url}
+\usepackage{indentfirst}
+\usepackage{etoolbox}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{figures/}}
+
+\XeTeXgenerateactualtext=1
+\setCJKmainfont[
+  BoldFont={fonts/SourceHanSerifCN-Bold.otf},
+  ItalicFont={KaiTi}
+]{SimSun}
+
+\makeatletter
+\let\paperoriginalnormalsize\normalsize
+\renewcommand{\normalsize}{\paperoriginalnormalsize\@setfontsize\normalsize{12.05pt}{14.45pt}}
+\makeatother
+\DeclareMathSizes{12.05}{12}{8}{6}
+\AtBeginDocument{\linespread{1.38}\normalsize\setlength{\parindent}{2\ccwd}}
+\newcommand{\paperheading}{\fontsize{15bp}{18bp}\selectfont\bfseries}
+\titleformat{\section}
+  {\centering\normalfont\paperheading}{\Roman{section}.}{.5em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}{\thesubsection}{.5em}{}
+\DeclareCaptionFont{papercaption}{\fontsize{12bp}{14.45pt}\selectfont\rmfamily}
+\captionsetup[figure]{name=图,font={papercaption,bf}}
+\captionsetup[table]{name=表,font={papercaption,bf}}
+\renewcommand*{\floatpagefraction}{.55}
+\setcounter{tocdepth}{1}
+\tihao{C}
+\baominghao{}
+\makeatletter
+\renewcommand{\team}{Team \tzmcm@tokens@tihao\tzmcm@tokens@baominghao}
+\makeatother
+\fancypagestyle{frontmatterstyle}{\fancyhf{}\lhead{\small\team}\rhead{\small Page \thepage\ of \pageref{LastPage}}}
+\newcommand{\paperfigure}[1]{\includegraphics[width=.98\linewidth,height=.74\textheight,keepaspectratio]{#1}}
+\patchcmd{\abstract}{\begin{tabularx}{8cm}}{\begin{tabularx}{10cm}}{}{}
+
+\begin{document}
+\pagestyle{frontmatterstyle}
+\begin{abstract}
+\begin{center}\fontsize{16bp}{19bp}\selectfont\bfseries 非洲企鹅海面叫声的传播、行为反应与噪声影响\end{center}\par
+\noindent\hspace*{2\ccwd}企鹅的叫声能传多远，听到后又会引起什么反应？本文使用声学测量、距离重录与海上配对回放三组数据，分别估计叫声差异、声学识别距离和群体行为概率，并以此分析保真度下降后的通信范围。
+
+声学测量中，峰值频率是较稳定的类别差异指标，但按录音日期留出的分类宏平均 F1 仅为 0.291，双声型仅正确识别 2/24 条。用声谱图、幅度谱和振幅包络的相关性建立单调保真度曲线。阈值为 0.5 时，平直型、调制型、双声型的声学达标距离依次为 84、144、169 m。阈值提高至 0.7 后，调制型和双声型分别为 77 和 79 m，双声型减调制型的条件 95\% 差值区间为 $[-10,11]$ m。
+
+139 对回放中，74 对仅自然声引发反应，2 对仅海浪对照引发反应。先用岭惩罚多项逻辑回归估计抬头、回叫和靠近的八种组合，再对有反应记录估计首次反应时间。留出新自然声音轨后，模型的反应概率 Brier 分数为 0.203，低于分类型基线的 0.239。八类组合和潜伏期预测未取得同样的改善。
+
+以 8 只通勤企鹅为例，假设综合保真度下降 20\%，双声型在 100 m 处的反应概率由 0.574 降至 0.440，等权通信半径由 169 m 缩至 134 m。正常情景下，效用门槛固定为 0.25，提高靠近权重后，三类叫声的通信半径由 84、127、169 m 缩至 29、59、64 m。实际船舶管理距离仍需海面同步声级及行为观测标定。
+
+\keywords{海面叫声\quad 声学保真度\quad 配对回放\quad 反应潜伏期\quad 噪声情景}
+\end{abstract}
+\clearpage
+\renewcommand{\contentsname}{目录}
+\tableofcontents
+\clearpage
+\pagestyle{mainmatterstyle}
+
+\section{研究问题与总体思路}
+\subsection{问题重述}
+非洲企鹅在海上觅食时会发出平直型、调制型和双声型叫声 [1, 2]。海面环境起伏，视觉联系容易中断。声音能否帮助同伴保持联系，取决于它传播后还保留多少结构，也取决于同伴是否抬头、回叫或靠近。尤其是靠近，它直接关系到群体是否有机会在同一位置聚集。本文据此将声学距离和行为效用分别估计。
+
+第一问比较三类叫声的声学特征，并检验这些特征能否用于未知日期的录音分类。第二问从三个相关指标估计声音随距离的退化，给出不同阈值下的声学达标距离。第三问利用配对回放比较反应，进一步估计行为组合概率及首次反应时间。第四问把传播曲线与行为模型结合，计算噪声假设和交流目的改变时的通信半径。
+
+\subsection{数据如何进入模型}
+三组实验提供的是不同层面的证据。Data01 含 16 个录音日期的 108 条叫声。Data03--11 在 4、8、16、32、64、128、256 m 处重录三类叫声，并与 1 m 参考录音比较。Data02 含 139 对自然声与海浪声回放，共 278 次暴露。三组数据缺少贯穿全程的原始叫声编号，因此声学测量用于解释类型差异，传播与回放结果按叫声类型及距离衔接。
+
+图~\ref{fig:workflow} 给出了数据到结论的对应关系。第四问的输入是第二问的保真度和第三问的行为概率。第一问筛出的特征用于解释类型差异，联合模型没有给不可逐条匹配的回放录音补填峰值频率。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ data/.style={draw=teal!55!black,fill=teal!5,rounded corners=2pt,align=center,text width=.235\linewidth,minimum height=14mm,font=\small,inner sep=3pt},
+ result/.style={data,fill=blue!4,draw=blue!55!black},
+ arrow/.style={-{Stealth[length=2mm]},thick,draw=teal!55!black}
+]
+\node[data] (a) {Data01\\海面叫声测量};
+\node[data,right=5mm of a] (b) {Data03--11\\距离重录};
+\node[data,right=5mm of b] (c) {Data02\\配对回放};
+\node[result,below=7mm of a] (d) {第一问\\特征与分类};
+\node[result,below=7mm of b] (e) {第二问\\保真度与声学达标距离};
+\node[result,below=7mm of c] (f) {第三问\\行为概率与时间};
+\node[result,below=9mm of e,xshift=17mm,text width=.40\linewidth] (g) {第四问\\噪声情景与通信半径};
+\draw[arrow] (a)--(d);
+\draw[arrow] (b)--(e);
+\draw[arrow] (c)--(f);
+\draw[arrow] (e.south)--(g.north west);
+\draw[arrow] (f.south)--(g.north east);
+\end{tikzpicture}
+\caption{三组实验与四问的建模关系。第四问由保真度曲线和行为概率共同计算。}
+\label{fig:workflow}
+\end{figure}
+\FloatBarrier
+
+\section{模型假设与符号约定}
+\subsection{假设及适用范围}
+第一，设同一叫声类型的总体保真度随距离不增，允许个别重录测点出现局部回升。拟合只用于 4 至 256 m 的传播实验范围，通信半径还受各类自然声的回放距离限制。
+
+第二，配对回放共享实验条件。每次暴露使用其实际距离和群体大小，推断时按实验对重抽样。60 s 内未见反应的记录用于估计发生概率，潜伏期只在有反应的记录上定义。
+
+第三，噪声情景按设定比例降低综合保真度，或提高保真度阈值。保真度下降时，假定行为概率向海浪对照的水平变化。这个情景假设仍需用现场声级与回放数据校准。
+
+\begin{table}[htbp]\centering\small
+\caption{主要符号。}
+\label{tab:symbols}
+\begin{tabular}{lp{.67\linewidth}}\toprule
+符号 & 含义 \\\midrule
+$c,d,N$ & 叫声类型、距离（m）、观测群体大小 \\
+$F_c(d),\tau$ & 综合保真度及声学达标所需的保真度阈值 \\
+$R_c(\tau)$ & 在阈值 $\tau$ 下的最远声学达标距离（m）\\
+$H,V,A$ & 抬头、超过基线的回叫、靠近 \\
+$S,T$ & 群体行为组合、首次反应潜伏期（s）\\
+$\ell,h$ & 保真度损失比例、情景过渡宽度 \\
+$U(d),u,R$ & 期望行为效用、效用门槛、情景下的通信半径（m）\\
+\bottomrule\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{第一问　声学特征与叫声分类}
+\subsection{样本分布与显著性检验}
+表~\ref{tab:ac} 汇总了三类叫声的中位数。$F_{01}$ 为第一基频，$F_{\rm peak}$ 为峰值频率，$Q_{25}$、$Q_{50}$ 和 $Q_{75}$ 对应频谱累计能量达到 25\%、50\% 和 75\% 的频率。平直型的峰值频率中位数为 916 Hz，高于调制型的 831 Hz 和双声型的 829.5 Hz。24 条双声型均有第二基频读数。脉冲率只有两类有记录，调制型为 34 条，双声型为 20 条，计算时均使用各自的有效样本。
+
+\begin{table}[htbp]\centering\small
+\caption{三类叫声的特征中位数。时长单位为 s，频率单位为 Hz，脉冲率单位为次/s。}
+\label{tab:ac}
+\begin{tabular}{lrrrrrrrr}\toprule
+类型 & 条数 & 时长 & $F_{01}$ & $F_{\rm peak}$ & $Q_{25}$ & $Q_{50}$ & $Q_{75}$ & 脉冲率 \\\midrule
+平直型 &44&.367&298&916&537.5&908&1099&-- \\
+调制型 &40&.394&287&831&501&864.5&1097.5&28.36 \\
+双声型 &24&.383&274.5&829.5&495&844.5&1083&31.07 \\
+\bottomrule\end{tabular}
+\end{table}
+
+为判断中位数差异在整个分布中是否可见，对每类录音绘制经验累积分布。图~\ref{fig:features}C 中，橙线在 310 至 782 Hz 之间有一段平台。40 条调制型录音中，15 条的峰值频率不超过 310 Hz，下一条观测恰为 782 Hz，因此平台高度为 $15/40=37.5\%$。在较高频率处，三类曲线重新靠近。仅凭一个频率切点，难以同时分开三类录音。
+
+\begin{figure}[!htb]\centering
+\paperfigure{acoustic_distributions.pdf}
+\caption{声学特征的经验累积分布。每级台阶对应一个或多个录音达到横轴读数，空心圆为中位数。F 图仅使用有脉冲率读数的录音。}
+\label{fig:features}
+\end{figure}
+
+对六项共有特征进行 Kruskal--Wallis 总体检验。两两比较采用双侧 Mann--Whitney 检验，并按检验族作 Holm 校正。峰值频率的总体检验为 $H=12.28$，校正 $p=0.013$。平直型与调制型的峰值频率比较为 $U=1240$，校正 $p=0.024$。
+
+同日录音可能共享海况和测量条件。为检查日期聚集是否改变结论，在日期内置换类别标签 4,999 次。峰值频率和第一基频的校正 $p$ 值分别为 0.006 和 0.008。峰值频率在总体检验及日期内置换中均显示差异，第一基频的证据对检验方式更敏感。
+
+\subsection{分类器建立与跨日期检验}
+平直型与调制型的峰值频率分布存在统计差异，但观测分布有重叠。为检验能否识别新日期的一条录音，将时长、第一基频、峰值频率和三个频谱四分位频率输入带岭惩罚的多项逻辑回归。按录音日期分成五折，同一日期的记录均进入同一折，每次仅用训练折估计标准化参数。基线把该折所有测试录音都预测为训练折中样本数最多的类别。宏平均 F1 对三种叫声等权，能够反映少数类判别失败。
+
+图~\ref{fig:confusion} 中对角线共 36 条，宏平均 F1 为 0.291，多数类基线为 0.223。24 条双声型只判对 2 条，另有 9 条被判为平直型、13 条被判为调制型。组间统计差异能够说明两组分布的位置不同，单条录音的分类还取决于分布重叠和日期间变化。去掉峰值频率后，宏平均 F1 降至 0.248。换成训练折内调参的收缩二次判别模型后，宏平均 F1 为 0.323，双声型判对 4 条，跨日期分类仍然较弱。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.76\linewidth]{call_confusion.pdf}
+\caption{六特征分类器的折外混淆矩阵。每条录音仅在其所在日期被留出时预测一次。}
+\label{fig:confusion}
+\end{figure}
+
+加入第二基频和脉冲率的可测标记后，宏平均 F1 升至 0.920。本批数据中，第二基频有无读数恰好区分全部双声型录音。因此高分依赖相同的测量与录入流程，换一套记录规则后需重新验证。后文以峰值频率为主要描述量，并用第一基频和 $Q_{50}$ 辅助解释频谱位置。
+
+三类均曾引起回叫，靠近的实测比例分别为 $4/48$、$8/33$ 和 $11/58$。这些比例提示联系与招募可能存在类型差异。各类型回放时的距离、情境和声学特征均可能不同，因此在第三问中继续区分这些因素。仅凭这组比例无法分离峰值频率的独立作用。
+\FloatBarrier
+
+\section{第二问　声音退化与声学达标距离}
+\subsection{保真度构建与单调拟合}
+水面传播重录在无风的内陆水库进行 [1]。岸边扬声器和皮划艇上的麦克风位于水面上方约 10--20 cm。先在 1 m 处取得参考录音，再在 4 至 256 m 的七个距离重录。每个距离的三项相关性都以 1 m 重录作为参考。
+
+同一类型的三张相关矩阵共享行列结构及缺测位置。设 $C_{ik}(d)$ 为录音对 $i$ 在表征 $k$ 上与 1 m 参考的相关系数，三项表征依次为声谱图、幅度谱和振幅包络。先求有效配对的综合保真度 $F_i(d)=\sum_{k=1}^3w_k C_{ik}(d)$，主分析取三项等权。随后对各距离求均值 $\bar F_j$，以有效配对数 $n_j$ 为权重拟合。
+\begin{equation}
+\min_{f_1\geq f_2\geq\cdots\geq f_7}
+\sum_{j=1}^{7}n_j(\bar F_j-f_j)^2 .
+\end{equation}
+
+图~\ref{fig:fidelity} 保留了各距离的实测圆点。若相邻测点的均值略有回升，单调拟合会把相应测点合并估计。对七个拟合值再沿 $\log_2 d$ 插值，得到 $F_c(d)$。在 4 至 256 m 内逐米比较阈值，取最后一个达标整米。
+\begin{equation}
+R_c(\tau)=\max\{d\in\mathbb{Z}\cap[4,256]:F_c(d)\geq\tau\}.
+\end{equation}
+
+\begin{figure}[!htb]\centering
+\paperfigure{threshold_crossings.pdf}
+\caption{三类叫声的保真度与距离。圆点为实测均值，色带为逐点 95\% 重抽样区间，菱形标出 0.5 和 0.7 阈值下的最远达标整米。}
+\label{fig:fidelity}
+\end{figure}
+
+\subsection{阈值比较与不确定性}
+取 0.5、0.6 和 0.7 作为宽松、中等和严格的声学标准。以连续 10 行为一块进行 500 次重抽样，各距离和三种表征同步保留。表~\ref{tab:range} 显示，阈值为 0.5 时双声型达标最远。阈值提高到 0.7，调制型和双声型分别为 77 m 和 79 m。
+
+\begin{table}[htbp]\centering\small
+\caption{各保真度阈值下的声学达标距离（m）。括号为条件 95\% 重抽样区间。}
+\label{tab:range}
+\begin{tabular}{lrrr}\toprule
+标准与阈值 & 平直型 & 调制型 & 双声型 \\\midrule
+宽松，0.5 &84 (80--88)&144 (134--153)&169 (167--172) \\
+中等，0.6 &62 (54--67)&109 (100--121)&141 (139--142) \\
+严格，0.7 &35 (27--42)&77 (72--83)&79 (68--86) \\
+\bottomrule\end{tabular}
+\end{table}
+
+按叫声类型和距离将海上回放与水库传播曲线对应，预测保真度低于 0.5 的 25 次自然声回放中，有 18 次观察到群体反应。两组实验处于不同环境，且群体行为只能说明出现了可见反应。声学达标距离衡量的是录音结构保留程度，听觉识别阈值仍需专门实验标定，因此第三问独立分析回放结果。
+
+在 0.7 阈值下，将包络相关性的权重提高到一半，调制型和双声型的达标距离由 77、79 m 变为 66、12 m，排序反转。对主分析等权结果，在每轮中分别独立重抽两类的十行数据块，再计算双声型减调制型的距离差。点估计为 2 m，500 轮的条件 95\% 差值区间为 $[-10,11]$ m，样本支持两种排序。
+
+每类在每个距离最多有 300 个相关系数，来自 3 个原始叫声在两端的重复录音。将连续 100 行视作同源叫声并逐块剔除时，严格声学标准下双声型的距离可在 15--87 m 间变化。差值区间以十行分块和等权定义为条件，少数原始声源带来的不确定性仍需独立样本评估。
+\FloatBarrier
+
+\section{第三问　回放概率与首次响应时间}
+\subsection{配对差异及行为定义}
+以回放开始后 60 s 为观察窗 [1]。抬头、回叫与靠近可共同发生，因此将每次暴露编码为八个互斥组合之一，见表~\ref{tab:combo}。其中回叫要求超过回放前的基线，持续时间和鸣叫次数则用于比较反应强度。
+
+共 139 对实验。74 对仅自然声有反应，2 对仅对照声有反应，16 对两次均有，47 对均无。自然声和对照声的反应率为 64.7\% 和 12.9\%，差为 51.8 个百分点。对两种不一致的配对作精确双侧 McNemar 检验，得 $p=7.75\times10^{-20}$。自然声回放中，单独回叫和抬头并回叫分别出现 29 和 28 次，是最常见的两个有反应组合。
+
+\begin{table}[htbp]\centering\small
+\caption{自然声和海浪声的实测行为组合次数。每组均有 139 次回放。}
+\label{tab:combo}
+\begin{tabular}{lrrrrrrrr}\toprule
+刺激 & 无 & H & V & A & HV & HA & VA & HVA \\\midrule
+自然声 &49&10&29&1&28&3&5&14 \\
+海浪声 &121&13&5&0&0&0&0&0 \\
+\bottomrule\end{tabular}
+\end{table}
+
+自然声与海浪声的平均抬头时长分别为 10.34 s 和 1.37 s，平均靠近时长为 6.31 s 和 0 s。两组回放后的平均鸣叫次数分别为 2.13 和 0.17，回放前分别为 0.22 和 0.24。85 次暴露在回放后录得叫声，其中 81 次按超过基线的规则记为回叫。
+
+\subsection{组合概率与条件潜伏期}
+第一阶段对八种组合拟合多项逻辑回归。自变量 $x$ 包括刺激类型、情境、$\log_2(d/100)$、$\log_2(N/8)$，以及在自然声类型内中心化的音轨效应。概率形式为
+\begin{equation}
+p_s(x)=\frac{\exp(x^\top\beta_s)}{\sum_j\exp(x^\top\beta_j)},
+\qquad \Pr(S\ne\mathrm{none}\mid x)=1-p_{\mathrm{none}}(x).
+\end{equation}
+
+截距无惩罚，常规斜率的岭惩罚系数取 1，音轨效应取 4，减少稀有组合和少量同轨样本造成的极端估计。代表性条件下预测时，令各类型内的音轨偏差为零。对有反应的 108 次暴露，取所有实际出现行为中最早的潜伏期 $T$，回归 $\log(1+T)$，反变换后报告秒数。9 条零秒抬头按有效读数保留。对于标记为未出现的行为，其残留时间字段不进入最小值比较。对 170 次无反应暴露只估计发生概率。
+
+\subsection{典型情境下如何解读预测}
+固定群体规模为样本中位数 $N=8$ 后，4 种刺激、3 种情境和 3 档距离组成 36 个预测条件，其中 3 个有完全匹配的回放。表~\ref{tab:lat} 仅展示通勤情境的 12 个条件，标出每格完全匹配的实测次数。100 m 处共有 5 次调制型回放，均未观察到反应。其中只有 1 次是 8 只企鹅通勤。表中的 0.466 和 1.76 s 分别为模型的反应概率和有反应时的条件潜伏期。两者由整个数据集拟合，反映模型在该条件下的估计。
+
+\begin{table}[htbp]\centering\small
+\caption{8 只通勤企鹅的模型预测。单元格为反应概率 / 有反应时的首次响应时间（s）。}
+\label{tab:lat}
+\begin{tabular}{lrrr}\toprule
+刺激 & 50 m & 100 m & 150 m \\\midrule
+海浪声 &0.143 / 1.81 ($n=0$)&0.097 / 2.02 ($n=0$)&0.081 / 2.15 ($n=0$) \\
+平直型 &0.536 / 1.73 ($n=0$)&0.462 / 1.93 ($n=0$)&0.428 / 2.05 ($n=0$) \\
+调制型 &0.561 / 1.57 ($n=1$)&0.466 / 1.76 ($n=1$)$^*$&0.420 / 1.88 ($n=0$) \\
+双声型 &0.630 / 2.57 ($n=0$)&0.574 / 2.84 ($n=0$)&0.551 / 3.00 ($n=0$) \\
+\bottomrule\end{tabular}
+\par\smallskip
+\begin{minipage}{.89\linewidth}\small
+$n$ 为刺激、距离、通勤及 8 只企鹅均匹配的回放次数。全表覆盖 36 个条件中的 12 个。$^*$ 表示该格匹配的 1 次回放未观察到反应。
+\end{minipage}
+\end{table}
+
+表~\ref{tab:joint} 进一步查看具体组合。以 HV 为例，100 m 处的 8 只通勤企鹅发生抬头并回叫、未靠近的概率，平直型为 0.238，调制型为 0.142，双声型为 0.107。总体反应较多的类型，未必有最大的 HV 概率，比较叫声功能时应回到所关心的具体行为。
+
+\begin{table}[htbp]\centering\small
+\caption{100 m 处 8 只通勤企鹅的行为组合预测。四舍五入可能使行和略偏离 1。}
+\label{tab:joint}
+\begin{tabular}{lrrrrrrrr}\toprule
+刺激 & 无 & H & V & A & HV & HA & VA & HVA \\\midrule
+海浪声 &.903&.042&.028&.000&.014&.002&.005&.007 \\
+平直型 &.538&.041&.135&.001&.238&.005&.008&.035 \\
+调制型 &.534&.095&.096&.001&.142&.009&.056&.066 \\
+双声型 &.426&.068&.282&.003&.107&.008&.028&.077 \\
+\bottomrule\end{tabular}
+\end{table}
+
+图~\ref{fig:context}A 比较同距离、同群体大小下的三种情境。双声型由通勤转为搜寻时，模型预测的反应概率由 0.574 升至 0.701。固定通勤，群体规模从 4 只变为 8 只和 16 只时，估计值依次为 0.661、0.574 和 0.486。这些是模型调整后的群体水平关联。图~\ref{fig:context}B 的时间区间重叠较多，因此不宜据点估计给不同叫声的反应速度排序。
+
+\begin{figure}[!htb]\centering
+\paperfigure{playback_context.pdf}
+\caption{100 m 处 8 只企鹅在不同情境下的预测。A 为反应概率，B 为发生反应后的首次潜伏期。横线为 200 次配对重抽样的 95\% 区间。}
+\label{fig:context}
+\end{figure}
+
+\subsection{模型能改善哪一种预测}
+按实验对五折验证时，总体反应 Brier 分数为 0.150，分类型基线为 0.174。八类组合对数损失分别为 1.128 和 1.119，条件时间平均绝对误差均约 2.25 s。进一步逐一留出 28 条自然声音轨及其配对试验，模型和基线的 Brier 分数分别为 0.203 和 0.239，八类组合对数损失为 1.758 和 1.752，时间平均绝对误差为 1.97 和 1.91 s。三个指标均以较低为好，改善集中在是否有反应。表~\ref{tab:lat} 中，100 m 通勤条件下调制型的 1.76 s 与平直型的 1.93 s 只差 0.17 s，远小于留出音轨时 1.97 s 的时间误差。现有预测精度不足以据此给两种叫声排序。
+\FloatBarrier
+
+\section{第四问　噪声情景与通信半径}
+\subsection{从保真度变化到行为效用}
+第二问提供 $F_c(d)$，第三问给出同距离、情境和群体大小下的自然声概率 $p_c(s)$ 与海浪概率 $p_0(s)$。记 $g(z)=(1+e^{-z})^{-1}$，设综合保真度损失比例为 $\ell$、保真度阈值为 $\tau$、过渡宽度为 $h$。以正常条件下的函数值作分母，得到情景的相对保留比例 $r$。
+\begin{equation}
+\begin{gathered}
+r=\frac{g(((1-\ell)F_c(d)-\tau)/h)}{g((F_c(d)-0.5)/h)},\\
+p'_s=r p_c(s)+(1-r)p_0(s).
+\end{gathered}
+\end{equation}
+
+正常条件下 $\ell=0$、$\tau=0.5$，故 $r=1$，情景概率恢复第三问的自然声预测。我们假设，当叫声结构受损时，企鹅的行为概率逐渐向播放海浪声时的水平靠近。函数 $g$ 控制这种过渡的速度，实际噪声下的变化仍需现场测量。
+
+以 $I_b(s)$ 表示组合 $s$ 是否含行为 $b$。权重 $w_b$ 表示行为 $b$ 对该交流目的的贡献。三行为等权作为基准，联系方案给予回叫权重 0.6，招募方案给予靠近权重 0.6，其余各 0.2。若 $\mathcal D_c$ 为该类型的实测回放距离区间内的整米集合，定义
+\begin{equation}
+\begin{gathered}
+U(d)=\sum_s p'_s\sum_{b\in\{H,V,A\}} w_b I_b(s),\\
+R=\max\{d\in\mathcal D_c:(1-\ell)F_c(d)\geq\tau,\ U(d)\geq u\}.
+\end{gathered}
+\end{equation}
+
+通信半径由声学门槛和行为门槛共同决定。在该类型的实测回放距离范围内，逐米检查两个条件，取同时达标的最远整米。若范围内没有符合条件的位置，则记为无达标距离。超出该半径仍可能出现抬头或回叫。
+
+\subsection{噪声情景与交流目的}
+在 8 只通勤、行为等权、$h=0.05$、效用门槛 $u=0.15$ 的条件下，对六种情景求解，结果见表~\ref{tab:noise}。以双声型为例，保真度损失由 0 增至 20\% 后，半径由 169 m 缩至 134 m，100 m 处的群体反应概率减少约 13.4 个百分点。
+
+\begin{table}[htbp]\centering\small
+\caption{噪声情景下的通信半径（m）/ 100 m 处反应概率。固定 8 只通勤企鹅及等权效用。}
+\label{tab:noise}
+\begin{tabular}{lrrr}\toprule
+情景 & 平直型 & 调制型 & 双声型 \\\midrule
+正常 &84 / .462&144 / .466&169 / .574 \\
+损失 5\% &78 / .354&136 / .443&161 / .561 \\
+损失 10\% &72 / .273&126 / .408&153 / .538 \\
+损失 20\% &54 / .175&100 / .298&134 / .440 \\
+阈值 0.6 &62 / .160&109 / .347&141 / .502 \\
+阈值 0.7 &35 / .106&77 / .171&79 / .288 \\
+\bottomrule\end{tabular}
+\end{table}
+
+图~\ref{fig:noise} 将正常和综合保真度下降 20\% 的估计放在同一尺度上。传播实验按十行块、回放实验按实验对，共独立重抽 500 轮。同一轮的拟合同时用于正常和噪声情景，以估计同轮差值。假设综合保真度下降 20\%，三类半径的条件 95\% 区间依次为 44--61、75--109、102--135 m。正常条件下，调制型有 13\% 的重抽样半径触到 150 m 的实测支持上界。
+
+\begin{figure}[!htb]\centering
+\paperfigure{noise_contrasts.pdf}
+\caption{正常和保真度下降 20\% 的对照。A 为通信半径，B 为 100 m 处群体反应概率。横线为两组数据联合重抽样的 95\% 区间。}
+\label{fig:noise}
+\end{figure}
+
+\subsection{行为门槛何时改变半径}
+表~\ref{tab:gate-comparison} 第一行是第二问的声学达标距离。第二行同时要求三种行为的等权效用达到 0.15。三类的声学边界都已满足该行为门槛，因此数值相同。把等权门槛提高到 0.25 后，调制型从 144 m 缩至 127 m，减少 17 m，此时行为条件改变了它的通信半径。
+
+\begin{table}[!htb]\centering\small
+\caption{正常情景下，声学与行为判定对最远达标距离（m）的影响。固定 8 只通勤企鹅及 $\tau=0.5$。}
+\label{tab:gate-comparison}
+\begin{tabular}{p{.50\linewidth}rrr}\toprule
+达标条件 & 平直型 & 调制型 & 双声型 \\\midrule
+仅要求保真度达到 0.5 & 84 & 144 & 169 \\
+增加等权行为门槛 0.15 & 84 & 144 & 169 \\
+等权行为门槛提高到 0.25 & 84 & 127 & 169 \\
+门槛保持 0.25，靠近权重提高到 0.6 & 29 & 59 & 64 \\
+\bottomrule\end{tabular}
+\end{table}
+
+比较最后两行时，门槛固定为 0.25，只把权重由三种行为等权改为强调靠近。三类半径随之从 84、127、169 m 缩为 29、59、64 m。图~\ref{fig:weights} 还给出强调回叫的联系方案，用于对比交流目标对半径的影响。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.93\linewidth]{weight_sensitivity.pdf}
+\caption{不同交流目的下的通信半径。正常保真度、8 只通勤企鹅，阈值 0.5，效用门槛 0.25。}
+\label{fig:weights}
+\end{figure}
+
+\subsection{群体反应与个体参与}
+如有反应的群体平均有 $m$ 只企鹅参与，则一次回放的期望响应只数为 $m(1-p'_{\rm none})$。双声型在 100 m、损失 20\% 时，取 $m=1,2,4,8$，对应期望为 0.44、0.88、1.76、3.52 只。取 $m=4$ 时区间为 1.28--2.19 只。278 次暴露中 192 次能确定记录只数，其中 170 次无反应，其余 86 次只有上下界。参与只数因此以敏感性结果报告。
+\FloatBarrier
+
+\section{主要结论}
+第一，峰值频率在常规检验与同日置换中均显示类别差异，但 0.291 的宏平均 F1 表明六个共有指标对跨日期分类的支持有限。第二，在等权保真度阈值 0.5 下，双声型的声学达标距离最远。标准提高至 0.7 后，双声型比调制型仅远 2 m，条件 95\% 差值区间跨零。提高包络权重后，两者的排序反转。
+
+第三，海上配对回放中，仅自然声引发反应的有 74 对，仅海浪声引发反应的有 2 对。留出实验和音轨的结果支持用模型比较总体反应概率。在留出自然声音轨时，八类行为组合和潜伏期的预测未优于基线。
+
+第四，在等权行为门槛为 0.15 的正常情景下，三类通信半径由声学条件决定。假设综合保真度下降 20\%，半径由 84、144、169 m 缩至 54、100、134 m。在正常情景和 0.25 门槛下提高靠近权重，半径则为 29、59、64 m。目前实际船舶噪声对应多大的综合保真度损失仍待标定。
+
+\section{模型评价、反思与后续试验}
+\subsection{哪些设计使结论可检验}
+分类验证按日期留出，回放验证按实验对和音轨留出。两处划分都尽量对应真实使用时会遇到的变化。尤其是第二基频可测性带来的高分，以及更复杂的回放模型没有改善潜伏期，这两项检查给出了模型使用边界。配对设计还保留了自然声与海浪声来自同一实验的关系，避免将 278 次暴露当成同等独立的试验。
+
+\subsection{哪些假设最会改变结果}
+传播分析中最关键的限制是原始声源少、配对系数多。连续十行重抽样只能近似处理共享录音造成的依赖。若能获得样本和两端录音的对应编号，应在录音层级重抽，并把原始叫声之间的差异纳入区间。当前删块结果已经说明，严格阈值下双声型和调制型的相对排序容易变化。
+
+回放分析中，最应补足的是长距离和逐只响应。自然声在 150 m 处只有 8 次，在 200 m 处只有 5 次，后者缺调制型。音轨留出仍共用同一海浪对照。若一种叫声只在少数地点、距离或情境出现，模型很难区分这些因素。后续试验应增加独立音轨和对照声样本，在相同距离和情境下随机安排播放顺序，并用视频标注个体的动作与起始时间。
+
+噪声模型最需要校准的是实际声级与保真度损失的对应关系。即便固定 8 只、100 m 和损失 20\%，将过渡宽度从 0.025 调至 0.05、0.10，双声型反应概率也分别为 0.499、0.440、0.434。应在企鹅接收高度同步录制空气噪声和回放信号，估计不同海况、船型及距离下的保真度，再用独立试验检验它对行为概率的预测。本文的区间覆盖条件抽样误差，现场噪声剂量的未知变化仍需另行测量。
+
+\subsection{应用于觅食栖息地管理}
+在航线与觅食水域经常重叠的地点，可比较低噪声时段或航线调整前后的接收声级、保真度和企鹅靠近频率，并选择饵料密度及海况接近的对照水域。在同一群体规模和回放距离下，若降噪后靠近更频繁，才为招募功能受噪声影响提供更直接的证据。已有研究提示航运活动值得纳入监测 [3]。具体避让距离或限速值需要依据当地声暴露和行为数据标定。
+
+\section{参考文献}
+\begingroup\normalsize\raggedright
+\noindent [1] Thiebault A, Huetz C, Aubin T, et al. Contact and recruit -- the importance of acoustic communication in the foraging strategy of a flightless seabird. Open Research Europe, 2026, 6:343. doi:10.12688/openreseurope.24618.1.
+
+\noindent [2] Thiebault A, et al. African penguins sea-surface vocalisations and playback experiment at sea. Zenodo, 2026. \url{https://zenodo.org/records/21376649}，访问日期为 2026 年 11 月 29 日。
+
+\noindent [3] Pichegru L, et al. Maritime traffic trends around the southern tip of Africa -- Did marine noise pollution contribute to the local penguins' collapse? Science of the Total Environment, 2022, 849:157878. doi:10.1016/j.scitotenv.2022.157878.
+\par\endgroup
+\end{document}
